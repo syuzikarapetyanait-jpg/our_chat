@@ -1517,47 +1517,55 @@
 
         initApp();
         let audioCtx = null;
-let soundEnabled = true; // Կարող ես կոճակով միացնել/անջատել
+let soundEnabled = true;
 
-// Բացում ենք AudioContext-ը օգտատիրոջ առաջին սեղմման ժամանակ
 function unlockAudio() {
-  if (!audioCtx) {
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (AudioContextClass) {
-      audioCtx = new AudioContextClass();
+    if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+        }
     }
-  }
-  if (audioCtx && audioCtx.state === 'suspended') {
-    audioCtx.resume();
-  }
+    if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+    }
 }
 
-document.addEventListener('click', unlockAudio, { once: false });
-document.addEventListener('keydown', unlockAudio, { once: false });
+document.addEventListener('click', unlockAudio);
+document.addEventListener('keydown', unlockAudio);
 
 function playMessageSound() {
-  if (!soundEnabled) return;
-  unlockAudio();
-  if (!audioCtx) return;
+    if (!soundEnabled) return;
+    unlockAudio();
+    if (!audioCtx) return;
 
-  const now = audioCtx.currentTime;
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
 
-  osc.type = 'sine';
-  osc.frequency.setValueAtTime(660, now);       // Սկզբնական նոտա
-  osc.frequency.exponentialRampToValueAtTime(880, now + 0.12); // Բարձրացող մեղմ տոն
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(660, now);
+    osc.frequency.exponentialRampToValueAtTime(880, now + 0.12);
 
-  gain.gain.setValueAtTime(0.001, now);
-  gain.gain.exponentialRampToValueAtTime(0.12, now + 0.02); // Մեղմ մուտք
-  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.25); // Հարթ մարում
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.exponentialRampToValueAtTime(0.12, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
 
-  osc.connect(gain);
-  gain.connect(audioCtx.destination);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
 
-  osc.start(now);
-  osc.stop(now + 0.26);
+    osc.start(now);
+    osc.stop(now + 0.26);
 }
+const data = change.doc.data();
+if (
+    change.type === 'added' &&
+    data.senderSessionId !== sessionProfile?.sessionId &&
+    (data.createdAtMs || 0) > pageOpenedAtMs
+) {
+    playMessageSound();
+}
+        
     </script>
 </body>
 </html>
