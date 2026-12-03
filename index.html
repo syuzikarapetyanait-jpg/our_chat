@@ -458,8 +458,8 @@
         let typingTimeout = null;
         let isTypingActive = false;
         let pendingDeleteMsgId = null;
-
-        // Հաստատուններ
+// Հաստատուններ
+        const appId = firebaseConfig?.appId || 'our-chat-2013';
         const SESSION_KEY = `mer_chat_session_${appId}`;
         const CACHE_ROOMS_KEY = `mer_chat_rooms_${appId}`;
         const CACHE_MSGS_PREFIX = `mer_chat_msgs_${appId}_`;
@@ -467,7 +467,6 @@
         const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50 ՄԲ
         const MAX_MESSAGES_PER_ROOM = 300;
         const CANONICAL_DEFAULT_HASH = "e7999a9807be7cbac369b86c66d20077a324e4c785c5bb11386cb1253a3d2092"; // SHA-256("enker2026")
-
         // Ժամանակային սահմանափակումով խոստում (Timeout helper)
         function withTimeout(promise, ms) {
             return Promise.race([
