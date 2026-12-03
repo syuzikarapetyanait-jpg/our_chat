@@ -1516,6 +1516,48 @@
         });
 
         initApp();
+        let audioCtx = null;
+let soundEnabled = true; // Կարող ես կոճակով միացնել/անջատել
+
+// Բացում ենք AudioContext-ը օգտատիրոջ առաջին սեղմման ժամանակ
+function unlockAudio() {
+  if (!audioCtx) {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (AudioContextClass) {
+      audioCtx = new AudioContextClass();
+    }
+  }
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
+}
+
+document.addEventListener('click', unlockAudio, { once: false });
+document.addEventListener('keydown', unlockAudio, { once: false });
+
+function playMessageSound() {
+  if (!soundEnabled) return;
+  unlockAudio();
+  if (!audioCtx) return;
+
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(660, now);       // Սկզբնական նոտա
+  osc.frequency.exponentialRampToValueAtTime(880, now + 0.12); // Բարձրացող մեղմ տոն
+
+  gain.gain.setValueAtTime(0.001, now);
+  gain.gain.exponentialRampToValueAtTime(0.12, now + 0.02); // Մեղմ մուտք
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.25); // Հարթ մարում
+
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+
+  osc.start(now);
+  osc.stop(now + 0.26);
+}
     </script>
 </body>
 </html>
