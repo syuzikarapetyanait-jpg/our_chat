@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+<html lang="hy" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f1420">
+    <title>Մերոնցով</title>
+    <!-- Պատվերով SVG Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%232a5bd7'/%3E%3Cpath d='M18 22c0-3.3 2.7-6 6-6h16c3.3 0 6 2.7 6 6v14c0 3.3-2.7 6-6 6H29l-7 6v-6h-2c-1.1 0-2-.9-2-2V22z' fill='%23ffffff'/%3E%3Ccircle cx='26' cy='29' r='2.5' fill='%232a5bd7'/%3E%3Ccircle cx='32' cy='29' r='2.5' fill='%232a5bd7'/%3E%3Ccircle cx='38' cy='29' r='2.5' fill='%232a5bd7'/%3E%3C/svg%3E">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        navy: {
+                            bg: '#0f1420',
+                            sidebar: '#151b2a',
+                            own: '#2a5bd7',
+                            other: '#1e273a',
+                            border: '#263047',
+                            accent: '#4c8dff',
+                            hover: '#1c2438'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', '"Noto Sans Armenian"', 'Helvetica', 'Arial', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Հատուկ ոլորագծեր (Scrollbars) */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #263047;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #364463;
+        }
+
+        /* Հաղորդագրության հայտնվելու անիմացիա */
+        @keyframes msgPop {
+            0% {
+                opacity: 0;
+                transform: translateY(8px) scale(0.98);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        .animate-msg {
+            animation: msgPop 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Աուդիո նվագարկչի մուգ ոճավորում */
+        audio {
+            height: 36px;
+            max-width: 100%;
+            border-radius: 10px;
+            filter: invert(0.9) hue-rotate(180deg);
+        }
+
+        /* Բջջային էկրանների բարձրության ճշգրտում */
+        .app-height {
+            height: 100vh;
+            height: 100dvh;
+        }
+    </style>
+</head>
+<body class="bg-[#0f1420] text-slate-100 font-sans antialiased selection:bg-[#4c8dff]/30 selection:text-white overflow-hidden">
+
+    <!-- ==================== ՄՈՒՏՔԻ ԷԿՐԱՆ (LOGIN GATE) ==================== -->
+    <div id="login-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-[#0f1420] p-4 hidden">
+        <div class="w-full max-w-md bg-[#151b2a] border border-[#263047] rounded-2xl p-6 sm:p-8 shadow-2xl">
+            <div class="flex flex-col items-center text-center mb-6">
+                <div class="w-16 h-16 rounded-2xl bg-[#2a5bd7] flex items-center justify-center shadow-lg shadow-[#2a5bd7]/30 mb-4">
+                    <svg class="w-9 h-9 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                    </svg>
+                </div>
+                <h1 class="text-2xl font-bold text-white tracking-tight">Մեր չատը</h1>
+                <p class="text-sm text-slate-400 mt-1">Փակ խմբային զրուցարան ընկերների համար</p>
+            </div>
+
+            <form id="login-form" class="space-y-4">
+                <div>
+                    <label for="login-name" class="block text-xs font-medium text-slate-300 uppercase tracking-wider mb-1.5">Քո անունը</label>
+                    <input type="text" id="login-name" required maxlength="32" placeholder="Օրինակ՝ Արամ"
+                        class="w-full px-4 py-3 bg-[#0f1420] border border-[#263047] rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-[#4c8dff] focus:ring-1 focus:ring-[#4c8dff] transition">
+                </div>
+
+                <div>
+                    <label for="login-password" class="block text-xs font-medium text-slate-300 uppercase tracking-wider mb-1.5">Խմբի գաղտնաբառը</label>
+                    <div class="relative">
+                        <input type="password" id="login-password" required placeholder="••••••••"
+                            class="w-full px-4 py-3 bg-[#0f1420] border border-[#263047] rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-[#4c8dff] focus:ring-1 focus:ring-[#4c8dff] transition pr-11">
+                        <button type="button" id="toggle-pwd-btn" title="Ցույց տալ / թաքցնել"
+                            class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 p-1">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="login-error" class="hidden text-sm text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3.5 py-2.5"></div>
+
+                <button type="submit" id="login-submit-btn"
+                    class="w-full py-3 px-4 bg-[#2a5bd7] hover:bg-[#3568e8] active:scale-[0.99] text-white font-semibold rounded-xl shadow-lg shadow-[#2a5bd7]/25 transition flex items-center justify-center gap-2">
+                    <span>Մուտք գործել</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                    </svg>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== ԲԵՌՆՄԱՆ ԷԿՐԱՆ (LOADING) ==================== -->
+    <div id="boot-screen" class="fixed inset-0 z-40 flex flex-col items-center justify-center bg-[#0f1420]">
+        <div class="w-10 h-10 border-4 border-[#263047] border-t-[#4c8dff] rounded-full animate-spin mb-3"></div>
+        <p class="text-sm text-slate-400">Միացում «Մեր չատին»...</p>
+    </div>
+
+    <!-- ==================== ՀԻՄՆԱԿԱՆ ՉԱՏԻ ՄԻՋԱՎԱՅՐ ==================== -->
+    <div id="chat-app" class="app-height flex w-full overflow-hidden hidden relative">
+        
+        <!-- Բջջային մենյուի մուգ ֆոն (Backdrop) -->
+        <div id="sidebar-backdrop" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-20 hidden md:hidden transition-opacity"></div>
+
+        <!-- ՁԱԽ ԿՈՂՄՆԱՅԻՆ ՎԱՀԱՆԱԿ (SIDEBAR) -->
+        <aside id="sidebar" class="fixed md:static inset-y-0 left-0 z-30 w-72 sm:w-80 bg-[#151b2a] border-r border-[#263047] flex flex-col transform -translate-x-full md:translate-x-0 transition-transform duration-200 ease-out">
+            
+            <!-- Վերնագիր և նոր խումբ ստեղծելու կոճակ -->
+            <div class="h-16 px-4 border-b border-[#263047] flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-[#2a5bd7] flex items-center justify-center text-white font-bold shadow-sm">
+                        ՄՉ
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-base text-white leading-tight">Մեր չատը</h1>
+                        <span id="online-count-badge" class="text-xs text-[#4c8dff] font-medium">Առցանց՝ 1</span>
+                    </div>
+                </div>
+                <button id="new-room-btn" title="Ստեղծել նոր խումբ"
+                    class="w-9 h-9 rounded-xl bg-[#1e273a] hover:bg-[#2a5bd7] text-slate-200 hover:text-white border border-[#263047] flex items-center justify-center text-xl font-medium transition">
+                    ＋
+                </button>
+            </div>
+
+            <!-- Խմբերի / սենյակների ցանկ -->
+            <div class="flex-1 overflow-y-auto px-3 py-3 space-y-5">
+                <div>
+                    <div class="px-2 mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                        Խմբեր և սենյակներ
+                    </div>
+                    <div id="rooms-list" class="space-y-1">
+                        <!-- Սենյակները կավելացվեն JS-ով -->
+                    </div>
+                </div>
+
+                <!-- Առցանց անդամների ցանկ -->
+                <div class="pt-3 border-t border-[#263047]/70">
+                    <div class="px-2 mb-2 flex items-center justify-between">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Առցանց անդամներ</span>
+                        <span id="online-dot-pulse" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    </div>
+                    <div id="online-users-list" class="space-y-1.5 px-1">
+                        <!-- Առցանց օգտատերերը կավելացվեն JS-ով -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ընթացիկ օգտատիրոջ պրոֆիլ և «Դուրս գալ» -->
+            <div class="p-3 border-t border-[#263047] bg-[#121724] flex items-center justify-between gap-2 shrink-0">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div id="current-user-avatar" class="w-9 h-9 rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0">
+                        Ա
+                    </div>
+                    <div class="min-w-0">
+                        <div id="current-user-name" class="text-sm font-semibold text-white truncate">Անուն</div>
+                        <div class="text-[11px] text-emerald-400 flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span> Ակտիվ
+                        </div>
+                    </div>
+                </div>
+                <button id="logout-btn" title="Դուրս գալ"
+                    class="px-3 py-1.5 rounded-xl bg-[#1e273a] hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 border border-[#263047] hover:border-rose-500/40 text-xs font-medium transition shrink-0">
+                    Դուրս գալ
+                </button>
+            </div>
+        </aside>
+
+        <!-- ԱՋ ՀԻՄՆԱԿԱՆ ԶՐՈՒՑԱՐԱՆԻ ՀԱՏՎԱԾ -->
+        <main id="chat-dropzone" class="flex-1 flex flex-col bg-[#0f1420] min-w-0 relative">
+            
+            <!-- Drag & Drop ծածկույթ -->
+            <div id="drag-overlay" class="absolute inset-3 z-30 rounded-2xl border-2 border-dashed border-[#4c8dff] bg-[#151b2a]/95 flex flex-col items-center justify-center pointer-events-none hidden">
+                <div class="w-16 h-16 rounded-2xl bg-[#2a5bd7]/20 text-[#4c8dff] flex items-center justify-center mb-3">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                    </svg>
+                </div>
+                <p class="text-lg font-semibold text-white">Գցիր ֆայլերը այստեղ՝ ուղարկելու համար</p>
+                <p class="text-xs text-slate-400 mt-1">Առավելագույն չափը՝ 50 ՄԲ</p>
+            </div>
+
+            <!-- Վերին վահանակ (Header) -->
+            <header class="h-16 px-4 border-b border-[#263047] bg-[#151b2a]/80 backdrop-blur-md flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-3 min-w-0">
+                    <button id="mobile-menu-btn" aria-label="Բացել մենյուն"
+                        class="md:hidden w-10 h-10 -ml-1 rounded-xl hover:bg-[#1e273a] text-slate-200 flex items-center justify-center text-xl transition">
+                        ☰
+                    </button>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span class="text-[#4c8dff] font-bold text-lg">#</span>
+                            <h2 id="active-room-title" class="font-bold text-white text-base sm:text-lg truncate">Ընդհանուր</h2>
+                        </div>
+                        <p id="typing-indicator" class="text-xs text-[#4c8dff] h-4 truncate transition-opacity opacity-0">
+                            <!-- «X գրում է…» -->
+                        </p>
+                    </div>
+                </div>
+                <div class="text-xs text-slate-400 hidden sm:block">
+                    Անվտանգ խմբային չատ
+                </div>
+            </header>
+
+            <!-- Սխալների / ծանուցումների ժապավեն -->
+            <div id="toast-banner" class="hidden mx-4 mt-3 px-4 py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-sm flex items-center justify-between gap-3 shrink-0">
+                <span id="toast-message">Սխալ տեղի ունեցավ</span>
+                <button id="toast-close" class="text-rose-300 hover:text-white font-bold">✕</button>
+            </div>
+
+            <!-- Հաղորդագրությունների ցուցադրման տարածք -->
+            <div id="messages-container" class="flex-1 overflow-y-auto px-3 sm:px-6 py-4 space-y-2 scroll-smooth">
+                <!-- Դատարկ վիճակ -->
+                <div id="empty-state" class="h-full flex flex-col items-center justify-center text-center px-4 hidden">
+                    <div class="px-5 py-3.5 rounded-2xl bg-[#151b2a] border border-[#263047] text-slate-300 text-sm sm:text-base shadow-md">
+                        👋 Դեռ հաղորդագրություն չկա. Գրիր առաջինը։
+                    </div>
+                </div>
+                <!-- Հաղորդագրությունները կավելացվեն JS-ով -->
+            </div>
+
+            <!-- Ներքև իջնելու արագ կոճակ -->
+            <button id="scroll-bottom-btn" title="Իջնել ներքև"
+                class="hidden absolute bottom-24 right-6 z-10 w-10 h-10 rounded-full bg-[#1e273a] hover:bg-[#2a5bd7] text-white border border-[#263047] shadow-lg flex items-center justify-center transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+                </svg>
+            </button>
+
+            <!-- Ֆայլի վերբեռնման առաջընթացի վահանակ -->
+            <div id="upload-progress-box" class="hidden px-4 sm:px-6 py-2.5 bg-[#151b2a] border-t border-[#263047] shrink-0">
+                <div class="flex items-center justify-between text-xs text-slate-300 mb-1.5">
+                    <span id="upload-status-text" class="truncate">Ֆայլի վերբեռնում...</span>
+                    <span id="upload-percent-text" class="font-semibold text-[#4c8dff]">0%</span>
+                </div>
+                <div class="w-full h-1.5 bg-[#0f1420] rounded-full overflow-hidden">
+                    <div id="upload-progress-bar" class="h-full bg-[#4c8dff] rounded-full transition-all duration-150" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Հաղորդագրություն ուղարկելու ներքևի վահանակ -->
+            <footer class="p-3 sm:px-6 sm:py-4 bg-[#151b2a] border-t border-[#263047] shrink-0">
+                <div class="max-w-4xl mx-auto flex items-end gap-2 sm:gap-3">
+                    <!-- Թաքնված ֆայլերի ընտրիչ -->
+                    <input type="file" id="file-input" multiple class="hidden">
+                    
+                    <!-- Կցել ֆայլ (📎) կոճակ -->
+                    <button type="button" id="attach-btn" title="Կցել ֆայլ (մինչև 50 ՄԲ)"
+                        class="w-11 h-11 rounded-xl bg-[#1e273a] hover:bg-[#263047] text-slate-300 hover:text-white border border-[#263047] flex items-center justify-center text-lg transition shrink-0">
+                        📎
+                    </button>
+
+                    <!-- Աճող տեքստային դաշտ -->
+                    <div class="flex-1 bg-[#0f1420] border border-[#263047] focus-within:border-[#4c8dff] rounded-2xl px-3.5 py-2.5 transition">
+                        <textarea id="message-input" rows="1" placeholder="Գրիր հաղորդագրություն..."
+                            class="w-full bg-transparent text-white placeholder-slate-500 text-sm sm:text-base resize-none focus:outline-none max-h-36 leading-relaxed block"></textarea>
+                    </div>
+
+                    <!-- Ուղարկել կոճակ -->
+                    <button type="button" id="send-btn" title="Ուղարկել"
+                        class="w-11 h-11 rounded-xl bg-[#2a5bd7] hover:bg-[#3568e8] active:scale-95 text-white flex items-center justify-center shadow-md shadow-[#2a5bd7]/25 transition shrink-0">
+                        <svg class="w-5 h-5 translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                        </svg>
+                    </button>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- ==================== ՄՈԴԱԼ ՊԱՏՈՒՀԱՆ՝ ՆՈՐ ԽՈՒՄԲ ՍՏԵՂԾԵԼՈՒ ՀԱՄԱՐ ==================== -->
+    <div id="new-room-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4 hidden">
+        <div class="w-full max-w-sm bg-[#151b2a] border border-[#263047] rounded-2xl p-6 shadow-2xl">
+            <h3 class="text-lg font-bold text-white mb-1">Նոր խումբ</h3>
+            <p class="text-xs text-slate-400 mb-4">Մուտքագրիր նոր սենյակի անվանումը</p>
+            <form id="new-room-form" class="space-y-4">
+                <input type="text" id="new-room-name-input" required maxlength="30" placeholder="Օրինակ՝ Ճամփորդություն"
+                    class="w-full px-3.5 py-2.5 bg-[#0f1420] border border-[#263047] rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-[#4c8dff]">
+                <div class="flex items-center justify-end gap-2">
+                    <button type="button" id="cancel-new-room-btn"
+                        class="px-4 py-2 rounded-xl bg-[#1e273a] hover:bg-[#263047] text-slate-300 text-sm font-medium transition">
+                        Չեղարկել
+                    </button>
+                    <button type="submit"
+                        class="px-4 py-2 rounded-xl bg-[#2a5bd7] hover:bg-[#3568e8] text-white text-sm font-semibold transition">
+                        Ստեղծել
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== ՄՈԴԱԼ ՊԱՏՈՒՀԱՆ՝ ՀԱՂՈՐԴԱԳՐՈՒԹՅՈՒՆԸ ՋՆՋԵԼՈՒ ՀԱՍՏԱՏՈՒՄ ==================== -->
+    <div id="delete-confirm-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4 hidden">
+        <div class="w-full max-w-sm bg-[#151b2a] border border-[#263047] rounded-2xl p-6 shadow-2xl">
+            <h3 class="text-lg font-bold text-white mb-1">Ջնջե՞լ հաղորդագրությունը</h3>
+            <p class="text-sm text-slate-400 mb-5">Այս գործողությունը հնարավոր չէ հետ շրջել։</p>
+            <div class="flex items-center justify-end gap-2">
+                <button type="button" id="cancel-delete-btn"
+                    class="px-4 py-2 rounded-xl bg-[#1e273a] hover:bg-[#263047] text-slate-300 text-sm font-medium transition">
+                    Չեղարկել
+                </button>
+                <button type="button" id="confirm-delete-btn"
+                    class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold transition">
+                    Ջնջել
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== LIGHTBOX ՆԿԱՐՆԵՐԻ ՀԱՄԱՐ ==================== -->
+    <div id="lightbox-modal" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <button id="close-lightbox-btn" title="Փակել"
+            class="absolute top-4 right-4 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white text-xl flex items-center justify-center transition">
+            ✕
+        </button>
+        <img id="lightbox-img" src="" alt="Մեծացված պատկեր" class="max-w-full max-h-[90vh] rounded-xl shadow-2xl object-contain">
+    </div>
+
+    <!-- ==================== FIREBASE ԵՎ ՀԱՎԵԼՎԱԾԻ ՏՐԱՄԱԲԱՆՈՒԹՅՈՒՆ ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc,
+            onSnapshot, collection, serverTimestamp, getDocs
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import {
+            getStorage, ref as storageRef, uploadBytesResumable, getDownloadURL
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
+
+        // 1. Միջավայրի փոփոխականների և Firebase-ի կարգավորում (պահեստային հասանելիությամբ)
+      const defaultFallbackConfig = {
+            apiKey: "AIzaSyBh9rRsGBw7uc0AlDnY50nQoKZHiVsxlJ0",
+            authDomain: "our-chat-2013.firebaseapp.com",
+            projectId: "our-chat-2013",
+            storageBucket: "our-chat-2013.firebasestorage.app",
+            messagingSenderId: "153686269",
+            appId: "1:153686269:web:dee95f00a24335fbf92e94",
+            measurementId: "G-PEBZT79PTH"
+        };
+        
+        let firebaseConfig = defaultFallbackConfig;
+        try {
+            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                firebaseConfig = JSON.parse(__firebase_config);
+            }
+        } catch (_) {}
+
+        // DOM տարրեր
+        const bootScreen = document.getElementById('boot-screen');
+        const loginScreen = document.getElementById('login-screen');
+        const chatApp = document.getElementById('chat-app');
+        const loginForm = document.getElementById('login-form');
+        const loginNameInput = document.getElementById('login-name');
+        const loginPwdInput = document.getElementById('login-password');
+        const togglePwdBtn = document.getElementById('toggle-pwd-btn');
+        const loginErrorBox = document.getElementById('login-error');
+        const loginSubmitBtn = document.getElementById('login-submit-btn');
+
+        const sidebar = document.getElementById('sidebar');
+        const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const roomsListEl = document.getElementById('rooms-list');
+        const onlineUsersListEl = document.getElementById('online-users-list');
+        const onlineCountBadge = document.getElementById('online-count-badge');
+        const currentUserAvatar = document.getElementById('current-user-avatar');
+        const currentUserNameEl = document.getElementById('current-user-name');
+        const logoutBtn = document.getElementById('logout-btn');
+
+        const activeRoomTitle = document.getElementById('active-room-title');
+        const typingIndicatorEl = document.getElementById('typing-indicator');
+        const messagesContainer = document.getElementById('messages-container');
+        const emptyStateEl = document.getElementById('empty-state');
+        const scrollBottomBtn = document.getElementById('scroll-bottom-btn');
+
+        const toastBanner = document.getElementById('toast-banner');
+        const toastMessage = document.getElementById('toast-message');
+        const toastClose = document.getElementById('toast-close');
+
+        const messageInput = document.getElementById('message-input');
+        const sendBtn = document.getElementById('send-btn');
+        const attachBtn = document.getElementById('attach-btn');
+        const fileInput = document.getElementById('file-input');
+        const chatDropzone = document.getElementById('chat-dropzone');
+        const dragOverlay = document.getElementById('drag-overlay');
+
+        const uploadProgressBox = document.getElementById('upload-progress-box');
+        const uploadStatusText = document.getElementById('upload-status-text');
+        const uploadPercentText = document.getElementById('upload-percent-text');
+        const uploadProgressBar = document.getElementById('upload-progress-bar');
+
+        const newRoomBtn = document.getElementById('new-room-btn');
+        const newRoomModal = document.getElementById('new-room-modal');
+        const newRoomForm = document.getElementById('new-room-form');
+        const newRoomNameInput = document.getElementById('new-room-name-input');
+        const cancelNewRoomBtn = document.getElementById('cancel-new-room-btn');
+
+        const deleteConfirmModal = document.getElementById('delete-confirm-modal');
+        const cancelDeleteBtn = document.getElementById('cancel-delete-btn');
+        const confirmDeleteBtn = document.getElementById('confirm-delete-btn');
+
+        const lightboxModal = document.getElementById('lightbox-modal');
+        const lightboxImg = document.getElementById('lightbox-img');
+        const closeLightboxBtn = document.getElementById('close-lightbox-btn');
+
+        // Հավելվածի վիճակ (State)
+        let db = null;
+        let auth = null;
+        let storage = null;
+        let currentUser = null; // Firebase Auth օգտատեր
+        let sessionProfile = null; // { name, sessionId, authHash }
+        let activeRoomId = 'general';
+        let roomsMap = new Map();
+        let unsubRooms = null;
+        let unsubMessages = null;
+        let unsubPresence = null;
+        let heartbeatInterval = null;
+        let typingTimeout = null;
+        let isTypingActive = false;
+        let pendingDeleteMsgId = null;
+
+        // Հաստատուններ
+        const SESSION_KEY = `mer_chat_session_${appId}`;
+        const CACHE_ROOMS_KEY = `mer_chat_rooms_${appId}`;
+        const CACHE_MSGS_PREFIX = `mer_chat_msgs_${appId}_`;
+        const RATE_LIMIT_KEY = `mer_chat_attempts_${appId}`;
+        const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50 ՄԲ
+        const MAX_MESSAGES_PER_ROOM = 300;
+        const CANONICAL_DEFAULT_HASH = "e7999a9807be7cbac369b86c66d20077a324e4c785c5bb11386cb1253a3d2092"; // SHA-256("enker2026")
+
+        // Ժամանակային սահմանափակումով խոստում (Timeout helper)
+        function withTimeout(promise, ms) {
+            return Promise.race([
+                promise,
+                new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))
+            ]);
+        }
+
+        // SHA-256 հեշավորում (Web Crypto API + սինքրոն պահեստային իրականացում)
+        async function sha256Hex(str) {
+            if (typeof crypto !== 'undefined' && crypto.subtle) {
+                try {
+                    const encoder = new TextEncoder();
+                    const data = encoder.encode(str);
+                    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+                    return Array.from(new Uint8Array(hashBuffer))
+                        .map(b => b.toString(16).padStart(2, '0'))
+                        .join('');
+                } catch (_) {}
+            }
+            // Պահեստային SHA-256 ֆունկցիա ոչ-HTTPS միջավայրերի համար
+            function rightRotate(value, amount) {
+                return (value >>> amount) | (value << (32 - amount));
+            }
+            const mathPow = Math.pow;
+            const maxWord = mathPow(2, 32);
+            let result = '';
+            const words = [];
+            const asciiBitLength = str.length * 8;
+            const hash = [];
+            const k = [];
+            let primeCounter = 0;
+            const isComposite = {};
+            for (let candidate = 2; primeCounter < 64; candidate++) {
+                if (!isComposite[candidate]) {
+                    for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+                    hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+                    k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+                }
+            }
+            str += '\x80';
+            while ((str.length % 64) - 56) str += '\x00';
+            for (let i = 0; i < str.length; i++) {
+                const j = str.charCodeAt(i);
+                words[i >> 2] |= j << (((3 - i) % 4) * 8);
+            }
+            words[words.length] = (asciiBitLength / maxWord) | 0;
+            words[words.length] = asciiBitLength;
+            for (let j = 0; j < words.length;) {
+                const w = words.slice(j, (j += 16));
+                const oldHash = hash.slice(0);
+                for (let i = 0; i < 64; i++) {
+                    const w15 = w[i - 15], w2 = w[i - 2];
+                    const a = hash[0], e = hash[4];
+                    const temp1 = hash[7] +
+                        (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) +
+                        ((e & hash[5]) ^ (~e & hash[6])) +
+                        k[i] +
+                        (w[i] = i < 16 ? w[i] : (
+                            w[i - 16] +
+                            (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) +
+                            w[i - 7] +
+                            (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))
+                        ) | 0);
+                    const temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) +
+                        ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+                    hash.unshift((temp1 + temp2) | 0);
+                    hash[4] = (hash[4] + temp1) | 0;
+                    hash.pop();
+                }
+                for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+            }
+            for (let i = 0; i < 8; i++) {
+                for (let j = 3; j + 1; j--) {
+                    const b = (hash[i] >> (j * 8)) & 255;
+                    result += (b < 16 ? '0' : '') + b.toString(16);
+                }
+            }
+            return result;
+        }
+
+        // Սխալ մուտքի փորձերի սահմանափակում (Rate Limiting)
+        function checkLoginLockout() {
+            try {
+                const raw = localStorage.getItem(RATE_LIMIT_KEY);
+                if (!raw) return null;
+                const data = JSON.parse(raw);
+                if (data.lockedUntil && Date.now() < data.lockedUntil) {
+                    const secLeft = Math.ceil((data.lockedUntil - Date.now()) / 1000);
+                    return `Չափազանց շատ սխալ փորձեր։ Փորձիր կրկին ${secLeft} վայրկյանից։`;
+                }
+            } catch (_) {}
+            return null;
+        }
+
+        function recordFailedLogin() {
+            try {
+                const raw = localStorage.getItem(RATE_LIMIT_KEY);
+                const data = raw ? JSON.parse(raw) : { count: 0, lockedUntil: 0 };
+                if (data.lockedUntil && Date.now() >= data.lockedUntil) {
+                    data.count = 0;
+                    data.lockedUntil = 0;
+                }
+                data.count = (data.count || 0) + 1;
+                if (data.count >= 5) {
+                    data.lockedUntil = Date.now() + 30000; // 30 վայրկյան արգելափակում
+                }
+                localStorage.setItem(RATE_LIMIT_KEY, JSON.stringify(data));
+            } catch (_) {}
+        }
+
+        function resetFailedLogins() {
+            try {
+                localStorage.removeItem(RATE_LIMIT_KEY);
+            } catch (_) {}
+        }
+
+        // Սպասվող լռելյայն հեշի հաշվարկ (եթե միջավայրի փոփոխական տրված չէ, օգտագործվում է "enker2026")
+        function hasCustomEnvPassword() {
+            return (typeof __chat_password_hash !== 'undefined' && Boolean(__chat_password_hash)) ||
+                   (typeof __chat_password !== 'undefined' && Boolean(__chat_password));
+        }
+
+        async function getExpectedLocalHash() {
+            if (typeof __chat_password_hash !== 'undefined' && __chat_password_hash) {
+                return String(__chat_password_hash).trim().toLowerCase();
+            }
+            if (typeof __chat_password !== 'undefined' && __chat_password) {
+                return await sha256Hex(String(__chat_password).trim());
+            }
+            return await sha256Hex("enker2026");
+        }
+
+        // Անվան հիման վրա կայուն գույնի գեներացում
+        const AVATAR_COLORS = [
+            '#2a5bd7', '#059669', '#d97706', '#dc2626',
+            '#7c3aed', '#db2777', '#0891b2', '#4f46e5', '#16a34a'
+        ];
+        function getAvatarColor(name) {
+            if (!name) return AVATAR_COLORS[0];
+            let hash = 0;
+            for (let i = 0; i < name.length; i++) {
+                hash = name.charCodeAt(i) + ((hash << 5) - hash);
+            }
+            return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
+        }
+
+        function getInitial(name) {
+            const clean = String(name || '?').trim();
+            return clean ? clean[0].toUpperCase() : '?';
+        }
+
+        // Սխալի / ծանուցման ժապավենի ցուցադրում
+        let toastTimer = null;
+        function showToast(msg) {
+            toastMessage.textContent = msg;
+            toastBanner.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toastBanner.classList.add('hidden'), 5000);
+        }
+        toastClose.addEventListener('click', () => toastBanner.classList.add('hidden'));
+
+        // Սերվերային (Firestore) գաղտնաբառի հեշի ստացում և հին/սխալ հեշի ավտոմատ ուղղում
+        async function getServerPasswordHash() {
+            const expectedDefaultHash = await getExpectedLocalHash();
+            if (!db) return expectedDefaultHash;
+
+            const configRef = doc(db, 'artifacts', appId, 'public', 'data', 'config', 'auth');
+            try {
+                const snap = await withTimeout(getDoc(configRef), 2500);
+                if (snap.exists() && snap.data().passwordHash) {
+                    const storedHash = String(snap.data().passwordHash).trim().toLowerCase();
+                    // Եթե հատուկ CHAT_PASSWORD չի սահմանված, բայց բազայում մնացել է հին/անվավեր հեշ, թարմացնում ենք կանոնիկ "enker2026" հեշով
+                    if (!hasCustomEnvPassword() && storedHash !== expectedDefaultHash) {
+                        setDoc(configRef, {
+                            passwordHash: expectedDefaultHash,
+                            updatedAt: serverTimestamp()
+                        }, { merge: true }).catch(() => {});
+                        return expectedDefaultHash;
+                    }
+                    return storedHash;
+                }
+                // Առաջին անգամ՝ պահպանում ենք ֆոնային ռեժիմում
+                setDoc(configRef, {
+                    passwordHash: expectedDefaultHash,
+                    updatedAt: serverTimestamp()
+                }).catch(() => {});
+                return expectedDefaultHash;
+            } catch (_) {
+                return expectedDefaultHash;
+            }
+        }
+
+        // Մուտքի ձևի մշակում (ակնթարթային արձագանքով)
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            loginErrorBox.classList.add('hidden');
+
+            const lockMsg = checkLoginLockout();
+            if (lockMsg) {
+                loginErrorBox.textContent = lockMsg;
+                loginErrorBox.classList.remove('hidden');
+                return;
+            }
+
+            const name = loginNameInput.value.trim();
+            const password = loginPwdInput.value.trim();
+
+            if (!name) {
+                loginErrorBox.textContent = 'Խնդրում ենք գրել քո անունը';
+                loginErrorBox.classList.remove('hidden');
+                return;
+            }
+
+            if (!password) {
+                loginErrorBox.textContent = 'Խնդրում ենք գրել խմբի գաղտնաբառը';
+                loginErrorBox.classList.remove('hidden');
+                return;
+            }
+
+            loginSubmitBtn.disabled = true;
+            const originalBtnHtml = loginSubmitBtn.innerHTML;
+            const loadingTextTimer = setTimeout(() => {
+                loginSubmitBtn.innerHTML = '<span>Միանում է…</span>';
+            }, 200);
+
+            try {
+                // Զուգահեռ հաշվում ենք մուտքագրված գաղտնաբառի հեշը և ստանում սերվերային հեշը
+                const [inputHash, expectedLocalHash, serverHash] = await Promise.all([
+                    sha256Hex(password),
+                    getExpectedLocalHash(),
+                    getServerPasswordHash()
+                ]);
+
+                const isValid = (inputHash === serverHash) ||
+                                (inputHash === expectedLocalHash) ||
+                                (!hasCustomEnvPassword() && (inputHash === CANONICAL_DEFAULT_HASH || password === 'enker2026'));
+
+                if (!isValid) {
+                    recordFailedLogin();
+                    const newLockMsg = checkLoginLockout();
+                    loginErrorBox.textContent = newLockMsg || 'Գաղտնառը սխալ է';
+                    loginErrorBox.classList.remove('hidden');
+                    return;
+                }
+
+                resetFailedLogins();
+
+                const sessionId = (typeof crypto !== 'undefined' && crypto.randomUUID)
+                    ? crypto.randomUUID()
+                    : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
+                sessionProfile = {
+                    name,
+                    sessionId,
+                    authHash: inputHash
+                };
+                localStorage.setItem(SESSION_KEY, JSON.stringify(sessionProfile));
+
+                // Անմիջապես բացում ենք չատը՝ չսպասելով դանդաղ գրառումներին
+                await enterApp();
+            } catch (err) {
+                loginErrorBox.textContent = 'Միացման սխալ։ Ստուգիր ինտերնետ կապը և փորձիր կրկին։';
+                loginErrorBox.classList.remove('hidden');
+            } finally {
+                clearTimeout(loadingTextTimer);
+                loginSubmitBtn.disabled = false;
+                loginSubmitBtn.innerHTML = originalBtnHtml;
+            }
+        });
+
+        // Գաղտնաբառը ցույց տալ / թաքցնել
+        togglePwdBtn.addEventListener('click', () => {
+            loginPwdInput.type = loginPwdInput.type === 'password' ? 'text' : 'password';
+        });
+
+        // Դուրս գալ (Logout)
+        logoutBtn.addEventListener('click', async () => {
+            try {
+                if (db && currentUser && sessionProfile) {
+                    const presRef = doc(db, 'artifacts', appId, 'public', 'data', 'presence', sessionProfile.sessionId);
+                    deleteDoc(presRef).catch(() => {});
+                }
+            } catch {}
+
+            clearInterval(heartbeatInterval);
+            if (unsubRooms) unsubRooms();
+            if (unsubMessages) unsubMessages();
+            if (unsubPresence) unsubPresence();
+
+            localStorage.removeItem(SESSION_KEY);
+            sessionProfile = null;
+            loginPwdInput.value = '';
+            loginErrorBox.classList.add('hidden');
+            chatApp.classList.add('hidden');
+            loginScreen.classList.remove('hidden');
+        });
+
+        // ==================== ՍԵՆՅԱԿՆԵՐ ԵՎ ՔԵՇԱՎՈՐՈՒՄ ====================
+        function getCachedRooms() {
+            try {
+                const raw = localStorage.getItem(CACHE_ROOMS_KEY);
+                return raw ? JSON.parse(raw) : null;
+            } catch {
+                return null;
+            }
+        }
+        function setCachedRooms(roomsArr) {
+            try {
+                localStorage.setItem(CACHE_ROOMS_KEY, JSON.stringify(roomsArr));
+            } catch {}
+        }
+        function getCachedMessages(roomId) {
+            try {
+                const raw = localStorage.getItem(CACHE_MSGS_PREFIX + roomId);
+                return raw ? JSON.parse(raw) : null;
+            } catch {
+                return null;
+            }
+        }
+        function setCachedMessages(roomId, msgsArr) {
+            try {
+                localStorage.setItem(CACHE_MSGS_PREFIX + roomId, JSON.stringify(msgsArr.slice(-80)));
+            } catch {}
+        }
+
+        function ensureDefaultRoomInBackground() {
+            if (!db) return;
+            const generalRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', 'general');
+            getDoc(generalRef).then((snap) => {
+                if (!snap.exists()) {
+                    return setDoc(generalRef, {
+                        name: 'Ընդհանուր',
+                        createdAt: serverTimestamp(),
+                        createdBy: sessionProfile?.name || 'Համակարգ'
+                    });
+                }
+            }).catch(() => {});
+        }
+
+        function subscribeRooms() {
+            if (unsubRooms) unsubRooms();
+            // Սկզբում ցույց ենք տալիս քեշավորված սենյակները (զրո սպասում)
+            const cached = getCachedRooms();
+            if (cached && cached.length > 0) {
+                roomsMap.clear();
+                cached.forEach(r => roomsMap.set(r.id, r));
+                renderRoomsList();
+            } else {
+                roomsMap.set('general', { id: 'general', name: 'Ընդհանուր', createdAtMs: 0 });
+                renderRoomsList();
+            }
+
+            if (!db) return;
+            const roomsCol = collection(db, 'artifacts', appId, 'public', 'data', 'rooms');
+            unsubRooms = onSnapshot(roomsCol, (snapshot) => {
+                roomsMap.clear();
+                snapshot.forEach((docSnap) => {
+                    const d = docSnap.data();
+                    roomsMap.set(docSnap.id, {
+                        id: docSnap.id,
+                        name: d.name || docSnap.id,
+                        createdAtMs: d.createdAt?.toMillis ? d.createdAt.toMillis() : (d.createdAtMs || 0)
+                    });
+                });
+                if (!roomsMap.has('general')) {
+                    roomsMap.set('general', { id: 'general', name: 'Ընդհանուր', createdAtMs: 0 });
+                }
+                setCachedRooms(Array.from(roomsMap.values()));
+                renderRoomsList();
+            }, () => {
+                showToast('Չհաջողվեց թարմացնել սենյակների ցանկը');
+            });
+        }
+
+        function renderRoomsList() {
+            const rooms = Array.from(roomsMap.values()).sort((a, b) => {
+                if (a.id === 'general') return -1;
+                if (b.id === 'general') return 1;
+                return (a.createdAtMs || 0) - (b.createdAtMs || 0);
+            });
+
+            roomsListEl.innerHTML = '';
+            rooms.forEach((room) => {
+                const isActive = room.id === activeRoomId;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-sm font-medium transition ${
+                    isActive
+                        ? 'bg-[#2a5bd7] text-white shadow-md shadow-[#2a5bd7]/20'
+                        : 'text-slate-300 hover:bg-[#1e273a] hover:text-white'
+                }`;
+                btn.innerHTML = `
+                    <span class="${isActive ? 'text-white/90' : 'text-[#4c8dff]'} font-bold text-base">#</span>
+                    <span class="truncate flex-1">${escapeHtml(room.name)}</span>
+                `;
+                btn.addEventListener('click', () => {
+                    switchRoom(room.id);
+                    closeMobileSidebar();
+                });
+                roomsListEl.appendChild(btn);
+            });
+
+            const activeRoom = roomsMap.get(activeRoomId);
+            if (activeRoom) {
+                activeRoomTitle.textContent = activeRoom.name;
+            }
+        }
+
+        function switchRoom(roomId) {
+            if (activeRoomId === roomId && unsubMessages) return;
+            setTypingStatus(false);
+            activeRoomId = roomId;
+            renderRoomsList();
+            subscribeMessages(roomId);
+        }
+
+        // Նոր խմբի ստեղծում
+        newRoomBtn.addEventListener('click', () => {
+            newRoomNameInput.value = '';
+            newRoomModal.classList.remove('hidden');
+            setTimeout(() => newRoomNameInput.focus(), 50);
+        });
+        cancelNewRoomBtn.addEventListener('click', () => newRoomModal.classList.add('hidden'));
+        newRoomModal.addEventListener('click', (e) => {
+            if (e.target === newRoomModal) newRoomModal.classList.add('hidden');
+        });
+
+        newRoomForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const roomName = newRoomNameInput.value.trim();
+            if (!roomName) return;
+
+            newRoomModal.classList.add('hidden');
+            try {
+                const roomsCol = collection(db, 'artifacts', appId, 'public', 'data', 'rooms');
+                const docRef = await addDoc(roomsCol, {
+                    name: roomName,
+                    createdAt: serverTimestamp(),
+                    createdAtMs: Date.now(),
+                    createdBy: sessionProfile.name
+                });
+                switchRoom(docRef.id);
+                closeMobileSidebar();
+            } catch {
+                showToast('Չհաջողվեց ստեղծել նոր խումբ');
+            }
+        });
+
+        // ==================== ԱՌՑԱՆՑ ԿԱՐԳԱՎԻՃԱԿ ԵՎ «ԳՐՈՒՄ Է…» ====================
+        function updatePresenceInBackground() {
+            if (!db || !currentUser || !sessionProfile) return;
+            const presRef = doc(db, 'artifacts', appId, 'public', 'data', 'presence', sessionProfile.sessionId);
+            setDoc(presRef, {
+                name: sessionProfile.name,
+                sessionId: sessionProfile.sessionId,
+                roomId: activeRoomId,
+                isTyping: isTypingActive,
+                lastSeen: Date.now()
+            }, { merge: true }).catch(() => {});
+        }
+
+        function setTypingStatus(typing) {
+            if (isTypingActive === typing) return;
+            isTypingActive = typing;
+            updatePresenceInBackground();
+        }
+
+        function startPresenceHeartbeat() {
+            updatePresenceInBackground();
+            clearInterval(heartbeatInterval);
+            heartbeatInterval = setInterval(updatePresenceInBackground, 10000);
+
+            if (unsubPresence) unsubPresence();
+            if (!db) return;
+            const presCol = collection(db, 'artifacts', appId, 'public', 'data', 'presence');
+            unsubPresence = onSnapshot(presCol, (snapshot) => {
+                const now = Date.now();
+                const onlineMap = new Map();
+                const typingNames = [];
+
+                snapshot.forEach((docSnap) => {
+                    const data = docSnap.data();
+                    if (!data.name) return;
+                    const isFresh = (now - (data.lastSeen || 0)) < 35000;
+                    if (isFresh) {
+                        onlineMap.set(data.sessionId || docSnap.id, data);
+                        if (data.isTyping && data.roomId === activeRoomId && data.sessionId !== sessionProfile?.sessionId) {
+                            typingNames.push(data.name);
+                        }
+                    }
+                });
+
+                if (sessionProfile && !onlineMap.has(sessionProfile.sessionId)) {
+                    onlineMap.set(sessionProfile.sessionId, { name: sessionProfile.name, sessionId: sessionProfile.sessionId });
+                }
+
+                const uniqueNames = Array.from(new Set(Array.from(onlineMap.values()).map(u => u.name)));
+                onlineCountBadge.textContent = `Առցանց՝ ${uniqueNames.length}`;
+
+                onlineUsersListEl.innerHTML = '';
+                uniqueNames.forEach((uName) => {
+                    const row = document.createElement('div');
+                    row.className = 'flex items-center gap-2.5 px-2 py-1 rounded-lg text-xs text-slate-300';
+                    row.innerHTML = `
+                        <span class="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold text-white shrink-0" style="background:${getAvatarColor(uName)}">
+                            ${escapeHtml(getInitial(uName))}
+                        </span>
+                        <span class="truncate flex-1">${escapeHtml(uName)}</span>
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+                    `;
+                    onlineUsersListEl.appendChild(row);
+                });
+
+                if (typingNames.length > 0) {
+                    const uniqueTypers = Array.from(new Set(typingNames));
+                    typingIndicatorEl.textContent = `${uniqueTypers.join(', ')} գրում է…`;
+                    typingIndicatorEl.classList.remove('opacity-0');
+                } else {
+                    typingIndicatorEl.classList.add('opacity-0');
+                }
+            }, () => {});
+        }
+
+        // ==================== ՀԱՂՈՐԴԱԳՐՈՒԹՅՈՒՆՆԵՐ ԵՎ ՑՈՒՑԱԴՐՈՒՄ ====================
+        function subscribeMessages(roomId) {
+            if (unsubMessages) unsubMessages();
+
+            // Ակնթարթորեն ցույց ենք տալիս քեշավորված հաղորդագրությունները, մինչ Firestore-ը կկապվի
+            const cachedMsgs = getCachedMessages(roomId);
+            if (cachedMsgs) {
+                renderMessages(cachedMsgs, true);
+            }
+
+            if (!db) return;
+            const msgsCol = collection(db, 'artifacts', appId, 'public', 'data', `messages_${roomId}`);
+            unsubMessages = onSnapshot(msgsCol, (snapshot) => {
+                const allMsgs = [];
+                snapshot.forEach((docSnap) => {
+                    const d = docSnap.data();
+                    allMsgs.push({
+                        id: docSnap.id,
+                        ...d,
+                        ts: d.createdAtMs || (d.createdAt?.toMillis ? d.createdAt.toMillis() : Date.now())
+                    });
+                });
+
+                allMsgs.sort((a, b) => a.ts - b.ts);
+
+                // Պահպանել վերջին ~300 հաղորդագրությունը
+                if (allMsgs.length > MAX_MESSAGES_PER_ROOM) {
+                    const excess = allMsgs.slice(0, allMsgs.length - MAX_MESSAGES_PER_ROOM);
+                    excess.forEach((oldMsg) => {
+                        deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', `messages_${roomId}`, oldMsg.id)).catch(() => {});
+                    });
+                }
+
+                const recentMsgs = allMsgs.slice(-MAX_MESSAGES_PER_ROOM);
+                setCachedMessages(roomId, recentMsgs);
+                renderMessages(recentMsgs);
+            }, () => {
+                showToast('Չհաջողվեց բեռնել հաղորդագրությունները');
+            });
+        }
+
+        function formatDayLabel(ts) {
+            const d = new Date(ts);
+            const now = new Date();
+            const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+            const startOfYesterday = startOfToday - 86400000;
+            const startOfMsgDay = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+
+            if (startOfMsgDay === startOfToday) return 'Այսօր';
+            if (startOfMsgDay === startOfYesterday) return 'Երեկ';
+
+            const day = String(d.getDate()).padStart(2, '0');
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const year = d.getFullYear();
+            return `${day}.${month}.${year}`;
+        }
+
+        function formatTimeHHMM(ts) {
+            const d = new Date(ts);
+            const hh = String(d.getHours()).padStart(2, '0');
+            const mm = String(d.getMinutes()).padStart(2, '0');
+            return `${hh}:${mm}`;
+        }
+
+        function formatFileSize(bytes) {
+            if (!bytes) return '0 Բ';
+            if (bytes < 1024) return `${bytes} Բ`;
+            if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} ԿԲ`;
+            return `${(bytes / (1024 * 1024)).toFixed(1)} ՄԲ`;
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function renderMessages(messages, forceScroll = false) {
+            const wasNearBottom = forceScroll ||
+                (messagesContainer.scrollHeight - messagesContainer.scrollTop - messagesContainer.clientHeight < 140);
+
+            Array.from(messagesContainer.children).forEach((child) => {
+                if (child.id !== 'empty-state') child.remove();
+            });
+
+            if (messages.length === 0) {
+                emptyStateEl.classList.remove('hidden');
+                return;
+            }
+            emptyStateEl.classList.add('hidden');
+
+            let lastDayStr = '';
+
+            messages.forEach((msg) => {
+                const dayStr = formatDayLabel(msg.ts);
+                if (dayStr !== lastDayStr) {
+                    lastDayStr = dayStr;
+                    const sep = document.createElement('div');
+                    sep.className = 'flex justify-center my-4';
+                    sep.innerHTML = `
+                        <span class="px-3.5 py-1 rounded-full bg-[#151b2a] border border-[#263047] text-[11px] font-medium text-slate-400 shadow-xs">
+                            ${escapeHtml(dayStr)}
+                        </span>
+                    `;
+                    messagesContainer.appendChild(sep);
+                }
+
+                const isOwn = sessionProfile && (
+                    msg.senderSessionId === sessionProfile.sessionId ||
+                    msg.senderName === sessionProfile.name
+                );
+
+                const row = document.createElement('div');
+                row.className = `group flex items-end gap-2.5 animate-msg ${isOwn ? 'justify-end' : 'justify-start'}`;
+
+                const avatarHtml = !isOwn ? `
+                    <div class="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0 mb-0.5 shadow-sm"
+                         style="background:${getAvatarColor(msg.senderName)}">
+                        ${escapeHtml(getInitial(msg.senderName))}
+                    </div>
+                ` : '';
+
+                const deleteBtnHtml = isOwn ? `
+                    <button type="button" data-del-id="${escapeHtml(msg.id)}" title="Ջնջել հաղորդագրությունը"
+                        class="opacity-0 group-hover:opacity-100 focus:opacity-100 w-7 h-7 rounded-full bg-[#151b2a] hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 border border-[#263047] flex items-center justify-center text-xs transition shrink-0 self-center">
+                        ✕
+                    </button>
+                ` : '';
+
+                let attachmentHtml = '';
+                if (msg.fileUrl) {
+                    const mime = msg.fileType || '';
+                    const safeUrl = escapeHtml(msg.fileUrl);
+                    const safeFileName = escapeHtml(msg.fileName || 'Ֆայլ');
+                    const sizeStr = formatFileSize(msg.fileSize);
+
+                    if (mime.startsWith('image/')) {
+                        attachmentHtml = `
+                            <div class="mt-1 mb-1">
+                                <img src="${safeUrl}" alt="${safeFileName}" loading="lazy"
+                                    data-lightbox-src="${safeUrl}"
+                                    class="max-h-72 max-w-full rounded-xl cursor-zoom-in object-cover border border-white/10 hover:opacity-95 transition">
+                            </div>
+                        `;
+                    } else if (mime.startsWith('video/')) {
+                        attachmentHtml = `
+                            <div class="mt-1 mb-1">
+                                <video src="${safeUrl}" controls playsinline preload="metadata"
+                                    class="max-h-72 max-w-full rounded-xl bg-black/50 border border-white/10"></video>
+                            </div>
+                        `;
+                    } else if (mime.startsWith('audio/')) {
+                        attachmentHtml = `
+                            <div class="mt-1.5 mb-1">
+                                <audio src="${safeUrl}" controls preload="metadata"></audio>
+                            </div>
+                        `;
+                    } else {
+                        attachmentHtml = `
+                            <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" download="${safeFileName}"
+                                class="mt-1.5 mb-1 flex items-center gap-3 p-2.5 rounded-xl ${isOwn ? 'bg-black/20 hover:bg-black/30' : 'bg-[#151b2a] hover:bg-[#111624]'} border border-white/10 transition">
+                                <div class="w-10 h-10 rounded-lg bg-[#4c8dff]/20 text-[#4c8dff] flex items-center justify-center text-lg shrink-0">
+                                    📄
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <div class="text-xs sm:text-sm font-medium text-white truncate">${safeFileName}</div>
+                                    <div class="text-[11px] ${isOwn ? 'text-blue-200' : 'text-slate-400'}">${sizeStr} • Ներբեռնել</div>
+                                </div>
+                            </a>
+                        `;
+                    }
+                }
+
+                const textHtml = msg.text
+                    ? `<div class="text-sm sm:text-[15px] leading-relaxed whitespace-pre-wrap break-words">${escapeHtml(msg.text)}</div>`
+                    : '';
+
+                const bubbleClass = isOwn
+                    ? 'bg-[#2a5bd7] text-white rounded-[14px] rounded-br-xs shadow-md shadow-[#2a5bd7]/15'
+                    : 'bg-[#1e273a] text-slate-100 border border-[#263047] rounded-[14px] rounded-bl-xs';
+
+                row.innerHTML = `
+                    ${avatarHtml}
+                    ${deleteBtnHtml}
+                    <div class="max-w-[82%] sm:max-w-[70%] px-3.5 py-2.5 ${bubbleClass}">
+                        ${!isOwn ? `<div class="text-xs font-semibold mb-1" style="color:${getAvatarColor(msg.senderName)}">${escapeHtml(msg.senderName)}</div>` : ''}
+                        ${attachmentHtml}
+                        ${textHtml}
+                        <div class="text-[10px] mt-1 text-right ${isOwn ? 'text-blue-200/80' : 'text-slate-400'} select-none">
+                            ${formatTimeHHMM(msg.ts)}
+                        </div>
+                    </div>
+                `;
+
+                messagesContainer.appendChild(row);
+            });
+
+            if (wasNearBottom) {
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }
+        }
+
+        // Lightbox և ջնջման կոճակների իրադարձությունների մշակում
+        messagesContainer.addEventListener('click', (e) => {
+            const imgEl = e.target.closest('[data-lightbox-src]');
+            if (imgEl) {
+                lightboxImg.src = imgEl.getAttribute('data-lightbox-src');
+                lightboxModal.classList.remove('hidden');
+                return;
+            }
+
+            const delBtn = e.target.closest('[data-del-id]');
+            if (delBtn) {
+                pendingDeleteMsgId = delBtn.getAttribute('data-del-id');
+                deleteConfirmModal.classList.remove('hidden');
+            }
+        });
+
+        closeLightboxBtn.addEventListener('click', () => {
+            lightboxModal.classList.add('hidden');
+            lightboxImg.src = '';
+        });
+        lightboxModal.addEventListener('click', (e) => {
+            if (e.target === lightboxModal) {
+                lightboxModal.classList.add('hidden');
+                lightboxImg.src = '';
+            }
+        });
+
+        cancelDeleteBtn.addEventListener('click', () => {
+            pendingDeleteMsgId = null;
+            deleteConfirmModal.classList.add('hidden');
+        });
+        confirmDeleteBtn.addEventListener('click', async () => {
+            if (!pendingDeleteMsgId || !db) return;
+            const msgId = pendingDeleteMsgId;
+            pendingDeleteMsgId = null;
+            deleteConfirmModal.classList.add('hidden');
+            try {
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', `messages_${activeRoomId}`, msgId));
+            } catch {
+                showToast('Չհաջողվեց ջնջել հաղորդագրությունը');
+            }
+        });
+
+        // Ոլորման (Scroll) կոճակի տեսանելիություն
+        messagesContainer.addEventListener('scroll', () => {
+            const distFromBottom = messagesContainer.scrollHeight - messagesContainer.scrollTop - messagesContainer.clientHeight;
+            if (distFromBottom > 240) {կ
+                scrollBottomBtn.classList.remove('hidden');
+            } else {
+                scrollBottomBtn.classList.add('hidden');
+            }
+        });
+        scrollBottomBtn.addEventListener('click', () => {
+            messagesContainer.scrollTo({ top: messagesContainer.scrollHeight, behavior: 'smooth' });
+        });
+
+        // ==================== ՀԱՂՈՐԴԱԳՐՈՒԹՅՈՒՆ ՈՒՂԱՐԿԵԼ ====================
+        async function sendTextMessage() {
+            const text = messageInput.value.trim();
+            if (!text || !db || !sessionProfile) return;
+
+            messageInput.value = '';
+            messageInput.style.height = 'auto';
+            clearTimeout(typingTimeout);
+            setTypingStatus(false);
+
+            try {
+                const msgsCol = collection(db, 'artifacts', appId, 'public', 'data', `messages_${activeRoomId}`);
+                await addDoc(msgsCol, {
+                    text,
+                    senderName: sessionProfile.name,
+                    senderSessionId: sessionProfile.sessionId,
+                    createdAt: serverTimestamp(),
+                    createdAtMs: Date.now()
+                });
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            } catch {
+                showToast('Չհաջողվեց ուղարկել հաղորդագրությունը');
+            }
+        }
+
+        sendBtn.addEventListener('click', sendTextMessage);
+
+        messageInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendTextMessage();
+            }
+        });
+
+        messageInput.addEventListener('input', () => {
+            messageInput.style.height = 'auto';
+            messageInput.style.height = Math.min(messageInput.scrollHeight, 144) + 'px';
+
+            if (messageInput.value.trim().length > 0) {
+                setTypingStatus(true);
+                clearTimeout(typingTimeout);
+                typingTimeout = setTimeout(() => setTypingStatus(false), 3000);
+            } else {
+                setTypingStatus(false);
+            }
+        });
+
+        // ==================== ՖԱՅԼԵՐԻ ՎԵՐԲԵՌՆՈՒՄ (📎, DRAG & DROP, CTRL+V) ====================
+        attachBtn.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files?.length) {
+                handleFilesUpload(Array.from(e.target.files));
+                fileInput.value = '';
+            }
+        });
+
+        // Drag & Drop
+        let dragCounter = 0;
+        chatDropzone.addEventListener('dragenter', (e) => {
+            e.preventDefault();
+            dragCounter++;
+            dragOverlay.classList.remove('hidden');
+        });
+        chatDropzone.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            dragCounter--;
+            if (dragCounter <= 0) {
+                dragCounter = 0;
+                dragOverlay.classList.add('hidden');
+            }
+        });
+        chatDropzone.addEventListener('dragover', (e) => e.preventDefault());
+        chatDropzone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dragCounter = 0;
+            dragOverlay.classList.add('hidden');
+            if (e.dataTransfer?.files?.length) {
+                handleFilesUpload(Array.from(e.dataTransfer.files));
+            }
+        });
+
+        // Ctrl+V նկարի տեղադրում
+        document.addEventListener('paste', (e) => {
+            if (!sessionProfile || chatApp.classList.contains('hidden')) return;
+            const items = e.clipboardData?.items;
+            if (!items) return;
+            const pastedFiles = [];
+            for (const item of items) {
+                if (item.kind === 'file') {
+                    const file = item.getAsFile();
+                    if (file) pastedFiles.push(file);
+                }
+            }
+            if (pastedFiles.length > 0) {
+                e.preventDefault();
+                handleFilesUpload(pastedFiles);
+            }
+        });
+
+        async function handleFilesUpload(files) {
+            if (!storage || !db || !sessionProfile) return;
+
+            for (const file of files) {
+                if (file.size > MAX_FILE_SIZE) {
+                    showToast(`«${file.name}» ֆայլը գերազանցում է 50 ՄԲ սահմանաչափը։`);
+                    continue;
+                }
+
+                uploadProgressBox.classList.remove('hidden');
+                uploadStatusText.textContent = `Վերբեռնվում է՝ ${file.name}`;
+                uploadPercentText.textContent = '0%';
+                uploadProgressBar.style.width = '0%';
+
+                try {
+                    const safeName = `${Date.now()}_${file.name.replace(/[^\w.\-\u0531-\u0587]/g, '_')}`;
+                    const filePath = `artifacts/${appId}/public/chat_uploads/${activeRoomId}/${safeName}`;
+                    const sRef = storageRef(storage, filePath);
+                    const uploadTask = uploadBytesResumable(sRef, file, { contentType: file.type || 'application/octet-stream' });
+
+                    const downloadUrl = await new Promise((resolve, reject) => {
+                        uploadTask.on('state_changed',
+                            (snapshot) => {
+                                const pct = Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100);
+                                uploadPercentText.textContent = `${pct}%`;
+                                uploadProgressBar.style.width = `${pct}%`;
+                            },
+                            (error) => reject(error),
+                            async () => {
+                                const url = await getDownloadURL(uploadTask.snapshot.ref);
+                                resolve(url);
+                            }
+                        );
+                    });
+
+                    const msgsCol = collection(db, 'artifacts', appId, 'public', 'data', `messages_${activeRoomId}`);
+                    await addDoc(msgsCol, {
+                        text: '',
+                        fileUrl: downloadUrl,
+                        fileName: file.name,
+                        fileType: file.type || 'application/octet-stream',
+                        fileSize: file.size,
+                        senderName: sessionProfile.name,
+                        senderSessionId: sessionProfile.sessionId,
+                        createdAt: serverTimestamp(),
+                        createdAtMs: Date.now()
+                    });
+
+                    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                } catch {
+                    showToast(`Չհաջողվեց վերբեռնել «${file.name}» ֆայլը`);
+                }
+            }
+
+            uploadProgressBox.classList.add('hidden');
+        }
+
+        // ==================== ԲՋՋԱՅԻՆ ԿՈՂՄՆԱՅԻՆ ՎԱՀԱՆԱԿ ====================
+        function openMobileSidebar() {
+            sidebar.classList.remove('-translate-x-full');
+            sidebarBackdrop.classList.remove('hidden');
+        }
+        function closeMobileSidebar() {
+            sidebar.classList.add('-translate-x-full');
+            sidebarBackdrop.classList.add('hidden');
+        }
+        mobileMenuBtn.addEventListener('click', openMobileSidebar);
+        sidebarBackdrop.addEventListener('click', closeMobileSidebar);
+
+        // ==================== ՄՈՒՏՔ ՀԻՄՆԱԿԱՆ ՀԱՎԵԼՎԱԾ ԵՎ ՍԿԶԲՆԱՎՈՐՈՒՄ ====================
+        async function enterApp() {
+            // Անմիջապես թարմացնում և բացում ենք UI-ը առանց որևէ սերվերային սպասման
+            currentUserNameEl.textContent = sessionProfile.name;
+            currentUserAvatar.textContent = getInitial(sessionProfile.name);
+            currentUserAvatar.style.backgroundColor = getAvatarColor(sessionProfile.name);
+
+            bootScreen.classList.add('hidden');
+            loginScreen.classList.add('hidden');
+            chatApp.classList.remove('hidden');
+
+            // Բոլոր սերվերային բաժանորդագրություններն ու գրանցումները սկսում ենք զուգահեռ՝ ֆոնային ռեժիմում
+            ensureDefaultRoomInBackground();
+            subscribeRooms();
+            subscribeMessages(activeRoomId);
+            startPresenceHeartbeat();
+        }
+
+        async function initApp() {
+            try {
+                if (!firebaseConfig) {
+                    bootScreen.classList.add('hidden');
+                    loginScreen.classList.remove('hidden');
+                    loginErrorBox.textContent = 'Սերվերի կարգավորումները բացակայում են։';
+                    loginErrorBox.classList.remove('hidden');
+                    return;
+                }
+
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+                storage = getStorage(app);
+
+                // Սկսում ենք Firebase նույնականացումը զուգահեռ
+                const authPromise = (async () => {
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                    currentUser = auth.currentUser;
+                })();
+
+                // Ստուգում ենք՝ արդյոք սարքում արդեն պահպանված է մեկանգամյա մուտքի սեսիան
+                const savedSessionRaw = localStorage.getItem(SESSION_KEY);
+                if (savedSessionRaw) {
+                    try {
+                        const parsed = JSON.parse(savedSessionRaw);
+                        if (parsed && parsed.name && parsed.authHash) {
+                            const expectedLocalHash = await getExpectedLocalHash();
+                            // Եթե պահպանված հեշը համընկնում է սպասվող հեշին, ակնթարթորեն բացում ենք չատը
+                            if (parsed.authHash === expectedLocalHash) {
+                                sessionProfile = parsed;
+                                await enterApp();
+                                // Ապահովում ենք, որ auth-ի ավարտից հետո ներկայությունը թարմացվի
+                                authPromise.then(() => updatePresenceInBackground()).catch(() => {});
+                                return;
+                            }
+
+                            // Հակառակ դեպքում ստուգում ենք սերվերային հեշը
+                            await withTimeout(authPromise, 3000);
+                            const serverHash = await getServerPasswordHash();
+                            if (parsed.authHash === serverHash) {
+                                sessionProfile = parsed;
+                                await enterApp();
+                                return;
+                            } else {
+                                localStorage.removeItem(SESSION_KEY);
+                            }
+                        }
+                    } catch {
+                        localStorage.removeItem(SESSION_KEY);
+                    }
+                }
+
+                // Առաջին այցելության դեպքում միանգամից ցույց ենք տալիս մուտքի էկրանը, իսկ auth-ը ավարտվում է ֆոնում
+                bootScreen.classList.add('hidden');
+                loginScreen.classList.remove('hidden');
+                authPromise.catch(() => {});
+            } catch {
+                bootScreen.classList.add('hidden');
+                loginScreen.classList.remove('hidden');
+                loginErrorBox.textContent = 'Չհաջողվեց միանալ սերվերին։ Թարմացրու էջը։';
+                loginErrorBox.classList.remove('hidden');
+            }
+        }
+
+        window.addEventListener('beforeunload', () => {
+            if (db && currentUser && sessionProfile) {
+                const presRef = doc(db, 'artifacts', appId, 'public', 'data', 'presence', sessionProfile.sessionId);
+                updateDoc(presRef, { isTyping: false, lastSeen: 0 }).catch(() => {});
+            }
+        });
+
+        initApp();
+    </script>
+</body>
+</html>
