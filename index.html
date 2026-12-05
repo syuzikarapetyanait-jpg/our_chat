@@ -547,6 +547,76 @@
 
     <!-- ==================== FIREBASE ԵՎ ՀԱՎԵԼՎԱԾԻ ՏՐԱՄԱԲԱՆՈՒԹՅՈՒՆ ==================== -->
     <script type="module">
+        async function deleteCustomCode(rawCode) {
+    const cleanCode = (rawCode || '').trim().toLowerCase();
+    if (!cleanCode) {
+        return { ok: false, error: 'Նշիր ջնջվող կոդը։' };
+    }
+
+    // Ներկառուցված կոդերը ջնջել չի կարելի
+    if (VALID_CHAT_CODES[cleanCode]) {
+        return { ok: false, error: 'Այս կոդը հիմնական ցանկից է և չի կարող ջնջվել։' };
+    }
+
+    if (!db) {
+        return { ok: false, error: 'Բազան միացված չէ։' };
+    }
+
+    const spaceRef = doc(db, 'custom_chat_codes', cleanCode);
+    const snap = await getDoc(spaceRef);
+    if (!snap.exists()) {
+        return { ok: false, error: 'Այսպիսի ստեղծված կոդ չի գտնվել։' };
+    }
+
+    await deleteDoc(spaceRef);
+    showToast(`«${cleanCode}» կոդը ջնջվեց`);
+    return { ok: true };
+}
+
+async function listCustomCodes() {
+    if (!db) return [];
+    const snapshot = await getDocs(collection(db, 'custom_chat_codes'));
+    return snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+}
+async function renderCustomCodesManager(containerEl) {
+    if (!containerEl) return;
+    containerEl.innerHTML = '<div class="text-xs t-text-sec">Բեռնվում է...</div>';
+
+    const codes = await listCustomCodes();
+    containerEl.innerHTML = '';
+
+    if (codes.length === 0) {
+        containerEl.innerHTML = '<div class="text-xs t-text-sec">Ստեղծված կոդեր չկան։</div>';
+        return;
+    }
+
+    codes.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 px-3 py-2 rounded-xl t-bg-card border t-border text-xs';
+        row.innerHTML = `
+            <div class="min-w-0">
+                <div class="font-semibold truncate">${escapeHtml(item.title || item.code)}</div>
+                <div class="t-text-sec truncate">${escapeHtml(item.code)}</div>
+            </div>
+        `;
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.textContent = 'Ջնջել';
+        delBtn.className = 'px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-500 hover:bg-rose-500/25 shrink-0';
+        delBtn.addEventListener('click', async () => {
+            const res = await deleteCustomCode(item.code);
+            if (res.ok) {
+                renderCustomCodesManager(containerEl);
+            } else {
+                showToast(res.error);
+            }
+        });
+
+        row.appendChild(delBtn);
+        containerEl.appendChild(row);
+    });
+}
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import {
