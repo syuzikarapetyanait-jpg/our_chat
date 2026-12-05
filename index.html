@@ -691,7 +691,7 @@ function removeMemberFromChat(targetName) {
 }
         const VALID_CHAT_CODES = {
             "vlad2026": "Վլադ",
-            "syuzi+mnh2026": "Սյուզիի չատ",
+            "syuzi+MNH2026": "Սյուզիի չատ",
             "stalin2026": "Stalin ",
             "erasx2026": "Erasx ",
             "stalinnn_2026": "VIP Ակումբ "
@@ -1533,44 +1533,19 @@ loginErrorBox.textContent = 'Գաղտնի կոդը սխալ է։ Փորձիր կ
         });
 
         function stopRecordingStream(shouldSend) {
-    clearInterval(recordTimerInterval);
-    document.getElementById('recording-bar').classList.add('hidden');
-    if (!mediaRecorder) return;
-
-    mediaRecorder.onstop = async () => {
-        mediaRecorder.stream.getTracks().forEach(t => t.stop());
-        if (!shouldSend || audioChunks.length === 0) return;
-
-        const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
-        const file = new File([blob], `voice_${Date.now()}.webm`, { type: blob.type || 'audio/webm' });
-
-        try {
-            await handleFilesUpload([file]);
-        } catch (_) {
-            // Եթե Storage-ը փակ է կամ սխալ տվեց, ուղարկում ենք ուղղակի չատի մեջ
-            if (blob.size < 900 * 1024 && db && sessionProfile) {
-                const reader = new FileReader();
-                reader.onloadend = async () => {
-                    await addDoc(collection(db, ...spaceColPath(`messages_${activeRoomId}`)), {
-                        text: '',
-                        fileUrl: reader.result,
-                        fileName: file.name,
-                        fileType: 'audio/webm',
-                        fileSize: file.size,
-                        senderName: sessionProfile.name,
-                        senderSessionId: sessionProfile.sessionId,
-                        createdAtMs: Date.now()
-                    });
-                };
-                reader.readAsDataURL(blob);
-            } else {
-                showToast('Ֆայլը շատ մեծ է Storage-ի սխալի դեպքում։ Ստուգիր Firebase Storage-ի Rules-ը։');
-            }
+            clearInterval(recordTimerInterval);
+            document.getElementById('recording-bar').classList.add('hidden');
+            if (!mediaRecorder) return;
+            mediaRecorder.onstop = async () => {
+                mediaRecorder.stream.getTracks().forEach(t => t.stop());
+                if (shouldSend && audioChunks.length > 0) {
+                    const blob = new Blob(audioChunks, { type: 'audio/webm' });
+                    const file = new File([blob], `voice_${Date.now()}.webm`, { type: 'audio/webm' });
+                    await handleFilesUpload([file]);
+                }
+            };
+            mediaRecorder.stop();
         }
-    };
-
-    mediaRecorder.stop();
-}
 
         document.getElementById('cancel-record-btn').addEventListener('click', () => stopRecordingStream(false));
         document.getElementById('send-record-btn').addEventListener('click', () => stopRecordingStream(true));
