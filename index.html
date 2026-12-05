@@ -1058,7 +1058,50 @@ loginErrorBox.textContent = 'Գաղտնի կոդը սխալ է։ Փորձիր կ
             chatApp.classList.add('hidden');
             loginScreen.classList.remove('hidden');
         });
+async function renderCustomCodesManager() {
+    const containerEl = document.getElementById('custom-codes-manager');
+    if (!containerEl || !db) return;
 
+    try {
+        const snapshot = await withTimeout(getDocs(collection(db, 'custom_chat_codes')), 3000);
+        const codes = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        containerEl.innerHTML = '';
+
+        if (codes.length === 0) {
+            containerEl.innerHTML = '<div class="text-[11px] t-text-sec">Ստեղծված կոդեր չկան։</div>';
+            return;
+        }
+
+        codes.forEach(item => {
+            const row = document.createElement('div');
+            row.className = 'flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl t-bg-card border t-border text-xs';
+            row.innerHTML = `
+                <div class="min-w-0">
+                    <div class="font-semibold truncate">${escapeHtml(item.title || item.code)}</div>
+                    <div class="text-[11px] t-text-sec truncate">${escapeHtml(item.code)}</div>
+                </div>
+            `;
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.textContent = 'Ջնջել';
+            delBtn.className = 'px-2 py-0.5 rounded-lg bg-rose-500/15 text-rose-500 hover:bg-rose-500/25 text-[11px] shrink-0';
+            delBtn.addEventListener('click', async () => {
+                const res = await deleteCustomCode(item.code);
+                if (res.ok) {
+                    renderCustomCodesManager();
+                } else {
+                    showToast(res.error);
+                }
+            });
+
+            row.appendChild(delBtn);
+            containerEl.appendChild(row);
+        });
+    } catch (_) {
+        containerEl.innerHTML = '';
+    }
+}
         // ==================== ՊՐՈՖԻԼԻ ՆԿԱՐ ԵՎ ԱՆԴԱՄՆԵՐ (ԱՌԱՆՁԻՆ ՉԱՏԵՐ) ====================
         function renderAvatarHtml(name, photoUrl, sizeClass = 'w-8 h-8 text-xs') {
             if (photoUrl) {
