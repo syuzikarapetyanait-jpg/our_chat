@@ -677,12 +677,24 @@
         applyTheme(THEMES[currentThemeIdx]);
 
         // ==================== 5 ԱՌԱՆՁԻՆ ԿՈԴԵՐԻ ՏԱՐԱԾՔՆԵՐ ====================
+        const BLOCKED_NAMES = []; // Օրինակ՝ ["vlad"] — փոքրատառով անուններ, որոնց մուտքը պետք է փակ լինի
+
+function removeMemberFromChat(targetName) {
+    if (!db || !targetName) return;
+    const key = targetName.toLowerCase();
+    // Ջնջում ենք պրոֆիլը և համապատասխան ներկայության գրառումները տվյալ տարածքից
+    deleteDoc(doc(db, ...spaceColPath('profiles', key))).catch(() => {});
+    profilesMap.delete(key);
+    onlineUsersSet.delete(targetName);
+    renderMembersList();
+    showToast(`«${targetName}»-ը հեռացվեց ցանկից`);
+}
         const VALID_CHAT_CODES = {
-            "Vlad2026": "Վլադ",
-            "Syuzi+MNH2026": "Սյուզիի չատ",
-            "Stalin2026": "Stalin ",
-            "Erasx2026": "Erasx ",
-            "Stalinnn_2026": "VIP Ակումբ "
+            "vlad2026": "Վլադ",
+            "syuzi+mnh2026": "Սյուզիի չատ",
+            "stalin2026": "Stalin ",
+            "erasx2026": "Erasx ",
+            "stalinnn_2026": "VIP Ակումբ "
         };
 
         function getSpaceIdFromHash(hashValue) {
@@ -865,18 +877,24 @@
         }
 
         // ==================== ՄՈՒՏՔ ԵՎ ԵԼՔ ====================
+        
         loginForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             loginErrorBox.classList.add('hidden');
             const name = loginNameInput.value.trim();
             const rawCode = loginPwdInput.value.trim();
             const normalizedCode = rawCode.toLowerCase();
+if (!name || !rawCode) {
+    loginErrorBox.textContent = 'Լրացրու անունը և չատի կոդը';
+    loginErrorBox.classList.remove('hidden');
+    return;
+}
+if (BLOCKED_NAMES.includes(name.toLowerCase())) {
+    loginErrorBox.textContent = 'Այս անվամբ մուտքը սահմանափակված է։';
+    loginErrorBox.classList.remove('hidden');
+    return;
+}
 
-            if (!name || !rawCode) {
-                loginErrorBox.textContent = 'Լրացրու անունը և չատի կոդը';
-                loginErrorBox.classList.remove('hidden');
-                return;
-            }
 
             if (!VALID_CHAT_CODES[normalizedCode]) {
 loginErrorBox.textContent = 'Գաղտնի կոդը սխալ է։ Փորձիր կրկին։';  
