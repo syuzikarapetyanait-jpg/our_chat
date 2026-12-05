@@ -547,11 +547,6 @@
 
     <!-- ==================== FIREBASE ԵՎ ՀԱՎԵԼՎԱԾԻ ՏՐԱՄԱԲԱՆՈՒԹՅՈՒՆ ==================== -->
     <script type="module">
-        import {
-    getFirestore, collection, addDoc, query, orderBy, limit,
-    onSnapshot, serverTimestamp, doc, setDoc, getDoc, deleteDoc, getDocs
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import {
@@ -701,109 +696,6 @@ function removeMemberFromChat(targetName) {
             "erasx2026": "Erasx ",
             "stalinnn_2026": "VIP Ակումբ "
         };
-        async function registerOrGetCustomCode(rawCode, customRoomName = '') {
-    const cleanCode = (rawCode || '').trim().toLowerCase();
-    if (!cleanCode || cleanCode.length < 4) {
-        return { ok: false, error: 'Կոդը պետք է լինի առնվազն 4 նիշ։' };
-    }
-
-    if (VALID_CHAT_CODES[cleanCode]) {
-        return { ok: true, code: cleanCode, title: VALID_CHAT_CODES[cleanCode] };
-    }
-
-    if (!db) {
-        return { ok: false, error: 'Բազան միացված չէ։' };
-    }
-
-    const spaceRef = doc(db, 'custom_chat_codes', cleanCode);
-    const snap = await getDoc(spaceRef);
-
-    if (snap.exists()) {
-        const data = snap.data();
-        return { ok: true, code: cleanCode, title: data.title || `Սենյակ (${cleanCode})` };
-    }
-
-    const roomTitle = (customRoomName || '').trim() || `Չատ՝ ${(rawCode || '').trim()}`;
-    await setDoc(spaceRef, {
-        code: cleanCode,
-        title: roomTitle,
-        createdAtMs: Date.now()
-    });
-
-    return { ok: true, code: cleanCode, title: roomTitle };
-}
-
-async function deleteCustomCode(rawCode) {
-    const cleanCode = (rawCode || '').trim().toLowerCase();
-    if (!cleanCode) {
-        return { ok: false, error: 'Նշիր ջնջվող կոդը։' };
-    }
-
-    if (VALID_CHAT_CODES[cleanCode]) {
-        return { ok: false, error: 'Այս կոդը հիմնական ցանկից է և չի կարող ջնջվել։' };
-    }
-
-    if (!db) {
-        return { ok: false, error: 'Բազան միացված չէ։' };
-    }
-
-    const spaceRef = doc(db, 'custom_chat_codes', cleanCode);
-    const snap = await getDoc(spaceRef);
-    if (!snap.exists()) {
-        return { ok: false, error: 'Այսպիսի ստեղծված կոդ չի գտնվել։' };
-    }
-
-    await deleteDoc(spaceRef);
-    showToast(`«${cleanCode}» կոդը ջնջվեց`);
-    return { ok: true };
-}
-
-async function listCustomCodes() {
-    if (!db) return [];
-    const snapshot = await getDocs(collection(db, 'custom_chat_codes'));
-    return snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-}
-
-async function renderCustomCodesManager() {
-    const containerEl = document.getElementById('custom-codes-manager');
-    if (!containerEl) return;
-
-    containerEl.innerHTML = '<div class="text-[11px] t-text-sec">Բեռնվում է...</div>';
-    const codes = await listCustomCodes();
-    containerEl.innerHTML = '';
-
-    if (codes.length === 0) {
-        containerEl.innerHTML = '<div class="text-[11px] t-text-sec">Ստեղծված կոդեր չկան։</div>';
-        return;
-    }
-
-    codes.forEach(item => {
-        const row = document.createElement('div');
-        row.className = 'flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl t-bg-card border t-border text-xs';
-        row.innerHTML = `
-            <div class="min-w-0">
-                <div class="font-semibold truncate">${escapeHtml(item.title || item.code)}</div>
-                <div class="text-[11px] t-text-sec truncate">${escapeHtml(item.code)}</div>
-            </div>
-        `;
-
-        const delBtn = document.createElement('button');
-        delBtn.type = 'button';
-        delBtn.textContent = 'Ջնջել';
-        delBtn.className = 'px-2 py-0.5 rounded-lg bg-rose-500/15 text-rose-500 hover:bg-rose-500/25 text-[11px] shrink-0';
-        delBtn.addEventListener('click', async () => {
-            const res = await deleteCustomCode(item.code);
-            if (res.ok) {
-                renderCustomCodesManager();
-            } else {
-                showToast(res.error);
-            }
-        });
-
-        row.appendChild(delBtn);
-        containerEl.appendChild(row);
-    });
-}
 
         function getSpaceIdFromHash(hashValue) {
             if (!hashValue) return 'default_space';
@@ -985,37 +877,23 @@ async function renderCustomCodesManager() {
         }
 
         // ==================== ՄՈՒՏՔ ԵՎ ԵԼՔ ====================
-      loginForm.addEventListener('submit', async (e) => {
+        
+        loginForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             loginErrorBox.classList.add('hidden');
-
             const name = loginNameInput.value.trim();
             const rawCode = loginPwdInput.value.trim();
-
-            if (!name || !rawCode) {
-                loginErrorBox.textContent = 'Լրացրու անունը և չատի կոդը';
-                loginErrorBox.classList.remove('hidden');
-                return;
-            }
-
-            if (BLOCKED_NAMES.includes(name.toLowerCase())) {
-                loginErrorBox.textContent = 'Այս անվամբ մուտքը սահմանափակված է։';
-                loginErrorBox.classList.remove('hidden');
-                return;
-            }
-
-            const customTitleInput = document.getElementById('custom-room-title-input');
-            const customTitle = customTitleInput ? customTitleInput.value : '';
-
-            const codeResult = await registerOrGetCustomCode(rawCode, customTitle);
-            if (!codeResult.ok) {
-                loginErrorBox.textContent = codeResult.error;
-                loginErrorBox.classList.remove('hidden');
-                return;
-            }
-
-            const normalizedCode = codeResult.code;
-            const spaceTitle = codeResult.title;
+            const normalizedCode = rawCode.toLowerCase();
+if (!name || !rawCode) {
+    loginErrorBox.textContent = 'Լրացրու անունը և չատի կոդը';
+    loginErrorBox.classList.remove('hidden');
+    return;
+}
+if (BLOCKED_NAMES.includes(name.toLowerCase())) {
+    loginErrorBox.textContent = 'Այս անվամբ մուտքը սահմանափակված է։';
+    loginErrorBox.classList.remove('hidden');
+    return;
+}
 
 
             if (!VALID_CHAT_CODES[normalizedCode]) {
@@ -1058,50 +936,7 @@ loginErrorBox.textContent = 'Գաղտնի կոդը սխալ է։ Փորձիր կ
             chatApp.classList.add('hidden');
             loginScreen.classList.remove('hidden');
         });
-async function renderCustomCodesManager() {
-    const containerEl = document.getElementById('custom-codes-manager');
-    if (!containerEl || !db) return;
 
-    try {
-        const snapshot = await withTimeout(getDocs(collection(db, 'custom_chat_codes')), 3000);
-        const codes = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-        containerEl.innerHTML = '';
-
-        if (codes.length === 0) {
-            containerEl.innerHTML = '<div class="text-[11px] t-text-sec">Ստեղծված կոդեր չկան։</div>';
-            return;
-        }
-
-        codes.forEach(item => {
-            const row = document.createElement('div');
-            row.className = 'flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl t-bg-card border t-border text-xs';
-            row.innerHTML = `
-                <div class="min-w-0">
-                    <div class="font-semibold truncate">${escapeHtml(item.title || item.code)}</div>
-                    <div class="text-[11px] t-text-sec truncate">${escapeHtml(item.code)}</div>
-                </div>
-            `;
-
-            const delBtn = document.createElement('button');
-            delBtn.type = 'button';
-            delBtn.textContent = 'Ջնջել';
-            delBtn.className = 'px-2 py-0.5 rounded-lg bg-rose-500/15 text-rose-500 hover:bg-rose-500/25 text-[11px] shrink-0';
-            delBtn.addEventListener('click', async () => {
-                const res = await deleteCustomCode(item.code);
-                if (res.ok) {
-                    renderCustomCodesManager();
-                } else {
-                    showToast(res.error);
-                }
-            });
-
-            row.appendChild(delBtn);
-            containerEl.appendChild(row);
-        });
-    } catch (_) {
-        containerEl.innerHTML = '';
-    }
-}
         // ==================== ՊՐՈՖԻԼԻ ՆԿԱՐ ԵՎ ԱՆԴԱՄՆԵՐ (ԱՌԱՆՁԻՆ ՉԱՏԵՐ) ====================
         function renderAvatarHtml(name, photoUrl, sizeClass = 'w-8 h-8 text-xs') {
             if (photoUrl) {
